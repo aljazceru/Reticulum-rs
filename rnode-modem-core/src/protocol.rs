@@ -39,7 +39,7 @@ pub const CMD_STAT_CSMA: u8 = 0x28;
 pub const CMD_STAT_TEMP: u8 = 0x29;
 // Grouped query (RNode firmware behaviour): respond with the full status set.
 pub const CMD_STAT_ALL: u8 = 0x2A;
-pub const CMD_STAT_PHYPRM: u8 = 0x2C;
+pub const CMD_STAT_PHYPRM: u8 = 0x26;
 pub const CMD_PLATFORM: u8 = 0x48;
 pub const CMD_MCU: u8 = 0x49;
 pub const CMD_FW_VERSION: u8 = 0x50;
