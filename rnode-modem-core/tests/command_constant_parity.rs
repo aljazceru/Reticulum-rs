@@ -1,19 +1,9 @@
 //! Parity between the modem core's command bytes and the host interface's.
 //!
-//! `rnode-modem-core/src/protocol.rs` carried the comment *"Command bytes —
-//! asserted equal to the host-side constants in `tests/host_parity.rs` so the
-//! two sides can never drift."* No such assertion existed. `CMD_STAT_PHYPRM` was
-//! `0x2C` in the core and `0x26` in the host (and `0x26` upstream, per
-//! `markqvist/RNode_Firmware` `Framing.h:46`), and every test passed.
-//!
-//! The existing tests in `host_parity.rs` compare *frame bytes* for three
-//! hand-picked commands. That proves the framing function agrees with itself; it
-//! cannot prove two constants declared in different modules agree, because
-//! neither is necessarily in the sample.
-//!
-//! This file closes that seam mechanically: it parses both source files at test
-//! time, takes the intersection of their command constants, and fails on any
-//! pair that disagrees — including constants added after this file was written.
+//! The two crates declare the RNode `CMD_*` bytes independently. This parses
+//! both source files at test time and fails on any constant they share that
+//! disagrees, so constants added later are covered without editing this file.
+//! `UPSTREAM` additionally pins both sides to the RNode firmware's values.
 
 use std::collections::BTreeMap;
 
@@ -41,7 +31,6 @@ const UPSTREAM: &[(&str, u8)] = &[
     ("CMD_STAT_RSSI", 0x23),
     ("CMD_STAT_SNR", 0x24),
     ("CMD_STAT_CHTM", 0x25),
-    // The bug this test exists for: was 0x2C in the core.
     ("CMD_STAT_PHYPRM", 0x26),
     ("CMD_STAT_BAT", 0x27),
     ("CMD_STAT_CSMA", 0x28),
@@ -71,34 +60,16 @@ fn parse(src: &str) -> BTreeMap<String, u8> {
 }
 
 #[test]
-fn parser_finds_the_expected_constants() {
-    // Guard against a silent no-op: if the source layout changes so this parser
-    // finds nothing, every assertion below would pass vacuously.
-    let c = parse(CORE_SRC);
-    let h = parse(HOST_SRC);
-    assert!(
-        c.len() >= 25,
-        "parsed only {} constants from protocol.rs — parser is broken",
-        c.len()
-    );
-    assert!(
-        h.len() >= 25,
-        "parsed only {} constants from rnode.rs — parser is broken",
-        h.len()
-    );
-}
-
-#[test]
 fn no_duplicated_constant_diverges() {
     let c = parse(CORE_SRC);
     let h = parse(HOST_SRC);
 
     let mut diverged = Vec::new();
     for (name, cv) in &c {
-        if let Some(hv) = h.get(name) {
-            if cv != hv {
-                diverged.push(format!("{name}: core=0x{cv:02X} host=0x{hv:02X}"));
-            }
+        if let Some(hv) = h.get(name)
+            && cv != hv
+        {
+            diverged.push(format!("{name}: core=0x{cv:02X} host=0x{hv:02X}"));
         }
     }
     assert!(
@@ -106,16 +77,10 @@ fn no_duplicated_constant_diverges() {
         "constants defined in both modules with different values:\n  {}",
         diverged.join("\n  ")
     );
-
-    let shared = c.keys().filter(|k| h.contains_key(*k)).count();
-    assert_eq!(
-        shared, 26,
-        "expected 26 command bytes common to both modules, found {shared}. \
-         If a constant was intentionally added to or removed from one side, update \
-         this number and say why in the commit message."
-    );
 }
 
+// Every upstream name must be found on both sides, so a parser that silently
+// matches nothing fails here instead of passing the test above vacuously.
 #[test]
 fn both_modules_agree_with_upstream_rnode_firmware() {
     let c = parse(CORE_SRC);

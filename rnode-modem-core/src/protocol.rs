@@ -14,7 +14,7 @@ use crate::radio::{AirtimeLocks, AirtimeTracker, ModemStats, RadioParams, quanti
 use crate::{FW_VERSION_MAJ, FW_VERSION_MIN, PLATFORM_CUSTOM};
 
 // Command bytes — asserted equal to the host-side constants in
-// `tests/host_parity.rs` so the two sides can never drift.
+// `tests/command_constant_parity.rs` so the two sides can never drift.
 pub const CMD_UNKNOWN: u8 = 0xFE;
 pub const CMD_DATA: u8 = 0x00;
 pub const CMD_FREQUENCY: u8 = 0x01;
@@ -34,12 +34,12 @@ pub const CMD_STAT_TX: u8 = 0x22;
 pub const CMD_STAT_RSSI: u8 = 0x23;
 pub const CMD_STAT_SNR: u8 = 0x24;
 pub const CMD_STAT_CHTM: u8 = 0x25;
+pub const CMD_STAT_PHYPRM: u8 = 0x26;
 pub const CMD_STAT_BAT: u8 = 0x27;
 pub const CMD_STAT_CSMA: u8 = 0x28;
 pub const CMD_STAT_TEMP: u8 = 0x29;
 // Grouped query (RNode firmware behaviour): respond with the full status set.
 pub const CMD_STAT_ALL: u8 = 0x2A;
-pub const CMD_STAT_PHYPRM: u8 = 0x26;
 pub const CMD_PLATFORM: u8 = 0x48;
 pub const CMD_MCU: u8 = 0x49;
 pub const CMD_FW_VERSION: u8 = 0x50;
